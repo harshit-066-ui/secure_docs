@@ -213,3 +213,84 @@ This will run the Node.js Express backend API and serve the React Vite frontend 
 | GET | `/api/documents/` | Get list of user documents | Yes |
 | GET | `/api/documents/:id/download` | Generate download link for a document | Yes |
 | DELETE | `/api/documents/:id` | Delete a document | Yes |
+
+
+## 1. Add AWS Infrastructure Setup
+
+Add this after your Cloud Implementation section.
+
+Writing
+
+## 9\. AWS Infrastructure Setup
+
+Before running the application, configure the required AWS resources.
+
+### Step 1: Create an S3 Bucket
+
+1. Log in to the AWS Management Console.
+2. Navigate to Amazon S3.
+3. Create a new bucket with a globally unique name.
+4. Keep Block Public Access enabled.
+5. Enable server-side encryption (SSE-S3 or SSE-KMS).
+6. Enable bucket versioning if document recovery is required.
+
+### Step 2: Configure IAM Permissions
+
+Create a dedicated IAM identity for the backend application.
+
+Grant only the permissions required to manage documents:
+
+- `s3:PutObject` – Upload documents.
+- `s3:GetObject` – Retrieve documents.
+- `s3:DeleteObject` – Delete documents.
+- `s3:ListBucket` – List objects when required.
+
+Restrict permissions to the application's designated S3 bucket and its objects.
+
+### Step 3: Configure AWS Credentials
+
+Configure AWS credentials securely using environment variables or an IAM role.
+
+For production deployments, prefer IAM roles and temporary credentials over long-lived access keys.
+
+### Step 4: Update Environment Variables
+
+Configure the AWS region and bucket name in the backend environment file.
+
+The application backend will use these settings to communicate with Amazon S3.
+
+**Important:** Never make your S3 bucket public to enable document downloads. Use authenticated backend requests and temporary presigned URLs instead.
+
+
+### Security Guidelines
+
+- Never expose AWS Secret Access Keys.
+- Never expose the Supabase Service Role Key in frontend code.
+- Use the Supabase publishable key only in the frontend.
+- Store sensitive credentials in backend environment variables.
+- Rotate credentials immediately if they are accidentally exposed.
+- Use different credentials for development and production.
+
+
+
+## 11\. Infrastructure as Code (IaC)
+
+The project can be extended using Infrastructure as Code tools such as Terraform or AWS CloudFormation.
+
+This allows developers to recreate the required AWS infrastructure in their own AWS accounts without manually configuring every resource.
+
+### Infrastructure Components
+
+- Amazon S3 bucket.
+- S3 bucket encryption.
+- S3 Block Public Access.
+- S3 bucket versioning.
+- IAM policies.
+- IAM roles.
+
+
+
+Each developer should deploy infrastructure using their own AWS account and credentials.
+
+
+
